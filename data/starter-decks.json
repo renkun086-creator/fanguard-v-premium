@@ -1,0 +1,90 @@
+[
+  {
+    "id": "starter-rp",
+    "name": "Royal Paladin · Alfred Force",
+    "clan": "Royal Paladin",
+    "starterId": "V-TD01-013",
+    "cards": {
+      "V-TD01-001": 4,
+      "V-BT01-001": 4,
+      "V-TD01-005": 4,
+      "V-TD01-006": 4,
+      "V-BT01-015": 4,
+      "V-TD01-009": 4,
+      "V-TD01-010": 4,
+      "V-BT01-027": 3,
+      "V-TD01-011": 2,
+      "V-TD01-013": 1,
+      "V-TD01-014": 4,
+      "V-TD01-015": 4,
+      "V-BT01-035": 4,
+      "V-TD01-017": 4
+    }
+  },
+  {
+    "id": "starter-kagero",
+    "name": "Kagero · Overlord Force",
+    "clan": "Kagero",
+    "starterId": "V-TD02-013",
+    "cards": {
+      "V-TD02-001": 4,
+      "V-BT01-002": 4,
+      "V-TD02-005": 4,
+      "V-TD02-006": 4,
+      "V-BT01-017": 4,
+      "V-TD02-009": 4,
+      "V-TD02-010": 4,
+      "V-BT01-031": 3,
+      "V-TD02-011": 2,
+      "V-TD02-013": 1,
+      "V-TD02-014": 4,
+      "V-TD02-015": 4,
+      "V-BT01-036": 4,
+      "V-TD02-017": 4
+    }
+  },
+  {
+    "id": "starter-ng",
+    "name": "Nova Grappler · Raizer Accel",
+    "clan": "Nova Grappler",
+    "starterId": "V-BT01-051",
+    "cards": {
+      "V-BT01-004": 4,
+      "V-BT01-003": 4,
+      "V-BT01-021": 4,
+      "V-BT01-022": 4,
+      "V-BT01-046": 4,
+      "V-BT01-033": 4,
+      "V-BT01-048": 4,
+      "V-BT01-049": 3,
+      "V-BT01-050": 2,
+      "V-BT01-051": 1,
+      "V-BT01-052": 4,
+      "V-BT01-053": 4,
+      "V-BT01-038": 4,
+      "V-BT01-055": 4
+    }
+  },
+  {
+    "id": "starter-ott",
+    "name": "Oracle Think Tank · Daughter Protect",
+    "clan": "Oracle Think Tank",
+    "starterId": "V-BT01-062",
+    "cards": {
+      "V-BT01-005": 4,
+      "V-BT01-006": 4,
+      "V-BT01-023": 4,
+      "V-BT01-024": 4,
+      "V-BT01-056": 4,
+      "V-BT01-034": 4,
+      "V-BT01-059": 4,
+      "V-BT01-060": 3,
+      "V-BT01-061": 2,
+      "V-BT01-062": 1,
+      "V-BT01-063": 4,
+      "V-BT01-064": 4,
+      "V-BT01-037": 4,
+      "V-BT01-066": 4
+    }
+  }
+]
