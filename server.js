@@ -52,6 +52,14 @@ function loadStarterDecks() {
   }
 }
 
+function normalizeCardKey(raw) {
+  // Matches both V-TD02-001 and Bushiroad official names like VTD02_001EN / VTD02_001JP
+  return String(raw || '')
+    .toUpperCase()
+    .replace(/(EN|JP)$/i, '')
+    .replace(/[^A-Z0-9]/g, '');
+}
+
 function scanCardImages() {
   const imageMap = {};
   let cardBackUrl = null;
@@ -61,11 +69,14 @@ function scanCardImages() {
       const ext = path.extname(file).toLowerCase();
       if (!IMAGE_EXTS.includes(ext)) continue;
       const stem = path.basename(file, ext);
-      if (stem.toLowerCase() === 'card-back') {
-        cardBackUrl = `/cards/${encodeURIComponent(file)}`;
+      const url = `/cards/${encodeURIComponent(file)}`;
+      if (stem.toLowerCase() === 'card-back' || stem.toLowerCase() === 'cardback') {
+        cardBackUrl = url;
       } else {
-        imageMap[stem] = `/cards/${encodeURIComponent(file)}`;
-        imageMap[stem.toUpperCase()] = `/cards/${encodeURIComponent(file)}`;
+        imageMap[stem] = url;
+        imageMap[stem.toUpperCase()] = url;
+        const norm = normalizeCardKey(stem);
+        if (norm) imageMap[norm] = url;
       }
     }
   } catch (err) {
@@ -79,7 +90,8 @@ function getEnrichedCards() {
   const { imageMap, cardBackUrl } = scanCardImages();
   const enriched = cards.map((c) => {
     const safeId = sanitizeId(c.id);
-    const imgUrl = imageMap[c.id] || imageMap[safeId] || imageMap[safeId.toUpperCase()] || null;
+    const normId = normalizeCardKey(c.id);
+    const imgUrl = imageMap[c.id] || imageMap[safeId] || imageMap[safeId.toUpperCase()] || imageMap[normId] || null;
     return { ...c, imageUrl: imgUrl };
   });
   return { cards: enriched, cardBackUrl };
