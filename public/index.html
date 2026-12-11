@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#09131c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>FANGUARD V — V-Premium Online Simulator</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Top Navigation Bar (Fanguard Style) -->
+    <header class="top-nav">
+      <div class="nav-left">
+        <button class="brand-logo" id="btn-brand" title="Home">
+          <span class="logo-f">F</span><span class="logo-g">G</span><span class="logo-v">V</span>
+        </button>
+        <nav class="nav-tabs">
+          <button class="nav-tab active" data-tab="fight">Fight</button>
+          <button class="nav-tab" data-tab="deckbuilder">Decks</button>
+          <button class="nav-tab" data-tab="cards">Cards &amp; Art</button>
+        </nav>
+      </div>
+      <div class="nav-right">
+        <button class="icon-btn mobile-only" id="btn-mobile-drawer" title="Card Inspector &amp; Log">📋</button>
+        <span class="connection-pill" id="conn-badge">● Online</span>
+        <div class="settings-wrapper">
+          <button class="icon-btn" id="btn-settings" title="Settings">⚙</button>
+          <div class="settings-popover hidden" id="settings-popover">
+            <div class="setting-row">
+              <span>Format</span>
+              <span class="badge-format">V-PREMIUM</span>
+            </div>
+            <div class="setting-row">
+              <button class="btn-outline small" id="btn-sfx-toggle">♪ SFX ON</button>
+              <input type="range" id="sfx-volume" min="0" max="1" step="0.1" value="0.5" />
+            </div>
+            <div class="setting-row">
+              <label class="checkbox-label">
+                <input type="checkbox" id="chk-sandbox" checked />
+                Show manual sandbox bar
+              </label>
+            </div>
+            <div class="setting-row">
+              <button class="btn-outline small full" id="btn-reconnect">Reconnect network</button>
+            </div>
+            <div class="setting-footer">FANGUARD V · v1.1.0 (Mobile Ready)</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace + Persistent/Drawer Right Sidebar -->
+    <div class="main-layout">
+      <main class="stage-area" id="stage-area">
+
+        <!-- VIEW 1: LANDING / FIGHT HOME -->
+        <section class="view active" id="view-home">
+          <div class="hero-center">
+            <div class="hero-wordmark">
+              <span class="wm-white">FAN</span><span class="wm-red">G</span><span class="wm-white">UARD</span>
+            </div>
+            <div class="hero-underline"></div>
+            <div class="hero-subtitle">V - P R E M I U M</div>
+
+            <div class="hero-actions" id="home-menu-main">
+              <button class="btn-cyan-pill large" id="btn-open-single">Single player</button>
+              <button class="btn-cyan-pill large" id="btn-open-multi">Multiplayer</button>
+              <button class="text-link" id="btn-quick-images">Upload your original card images →</button>
+            </div>
+
+            <div class="hero-actions hidden" id="home-menu-single">
+              <button class="btn-cyan-pill large" id="btn-setup-both-sides">Play both sides</button>
+              <div class="setup-box hidden" id="single-setup-box">
+                <h3>New Fight (Play Both Sides)</h3>
+                <label>P1 Deck
+                  <select id="single-p1-deck"></select>
+                </label>
+                <label>P2 Deck
+                  <select id="single-p2-deck"></select>
+                </label>
+                <button class="btn-cyan-pill" id="btn-start-single">Start playing both sides</button>
+              </div>
+              <button class="text-link" id="btn-single-back">← Back</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: MULTIPLAYER LOBBY -->
+        <section class="view hidden" id="view-lobby">
+          <div class="lobby-container">
+            <div class="lobby-header">
+              <h2>Multiplayer lobby</h2>
+              <button class="btn-outline" id="btn-lobby-back">← Back</button>
+            </div>
+            <div class="lobby-controls">
+              <input type="text" id="lobby-nickname" placeholder="Enter a nickname" maxlength="24" />
+              <input type="text" id="lobby-search" placeholder="Search room title or host name" />
+              <button class="btn-outline cyan" id="btn-open-create-room">+ Create room</button>
+              <button class="btn-cyan-pill" id="btn-random-match">Wait for random match</button>
+            </div>
+
+            <!-- Create Room Inline Panel -->
+            <div class="create-room-card hidden" id="create-room-panel">
+              <h3>Create Room</h3>
+              <div class="form-grid">
+                <label>Room title
+                  <input type="text" id="cr-title" value="New Fight" maxlength="40" />
+                </label>
+                <label>Visibility
+                  <select id="cr-visibility">
+                    <option value="public">Public room</option>
+                    <option value="private">Private (Password)</option>
+                  </select>
+                </label>
+                <label class="hidden" id="cr-pass-wrap">Password
+                  <input type="password" id="cr-password" placeholder="Room password" />
+                </label>
+              </div>
+              <div class="checkbox-row">
+                <label class="checkbox-label"><input type="checkbox" id="cr-spec-hands" /> Let spectators see hands</label>
+                <label class="checkbox-label"><input type="checkbox" id="cr-no-timer" checked /> No timer</label>
+              </div>
+              <div class="btn-row">
+                <button class="btn-cyan-pill" id="btn-create-room-submit">Create room</button>
+                <button class="btn-outline" id="btn-create-room-cancel">Cancel</button>
+              </div>
+            </div>
+
+            <div class="lobby-list-card">
+              <div class="lobby-list-header">
+                <span>Fight Lobby</span>
+                <span class="muted" id="lobby-status-text">Connected</span>
+              </div>
+              <div id="lobby-rooms-list" class="rooms-list">
+                <div class="empty-state">No rooms are open yet. Create the first one.</div>
+              </div>
+            </div>
+            <p class="lobby-note">
+              Public rooms allow anyone to join or watch. Private rooms require the host's password. Deck selection happens inside the room, and the fight starts automatically when both players are ready.
+            </p>
+          </div>
+        </section>
+
+        <!-- VIEW 3: MULTIPLAYER ROOM WAITING -->
+        <section class="view hidden" id="view-room-wait">
+          <div class="room-wait-container">
+            <div class="lobby-header">
+              <div>
+                <h2 id="rw-title">Room</h2>
+                <span class="muted" id="rw-code">Code: ----</span>
+              </div>
+              <button class="btn-outline danger" id="btn-room-leave">Leave room</button>
+            </div>
+
+            <div class="seats-grid">
+              <div class="seat-card" id="rw-seat-0">
+                <div class="seat-label">PLAYER 1</div>
+                <div class="seat-name" id="rw-p0-name">Waiting...</div>
+                <div class="seat-deck" id="rw-p0-deck">—</div>
+                <div class="seat-status" id="rw-p0-ready">Not Ready</div>
+              </div>
+              <div class="seat-card" id="rw-seat-1">
+                <div class="seat-label">PLAYER 2</div>
+                <div class="seat-name" id="rw-p1-name">Waiting for opponent...</div>
+                <div class="seat-deck" id="rw-p1-deck">—</div>
+                <div class="seat-status" id="rw-p1-ready">Not Ready</div>
+              </div>
+            </div>
+
+            <div class="room-deck-bar" id="rw-deck-bar">
+              <label>Your V-Premium Deck
+                <select id="rw-deck-select"></select>
+              </label>
+              <button class="btn-cyan-pill" id="btn-room-ready">Ready up</button>
+            </div>
+
+            <div class="room-chat-box">
+              <div class="room-chat-log" id="rw-chat-log"></div>
+              <form class="room-chat-form" id="rw-chat-form">
+                <input type="text" id="rw-chat-input" placeholder="Send a message to the room..." maxlength="240" />
+                <button class="btn-outline cyan" type="submit">Send</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: GAME BOARD (V-PREMIUM PLAYMAT) -->
+        <section class="view hidden" id="view-board">
+          <div class="board-wrapper">
+            <div class="board-banner hidden" id="board-banner"></div>
+
+            <!-- Opponent Hand Strip -->
+            <div class="opp-hand-bar">
+              <span class="player-tag" id="opp-info-tag">OPPONENT · HAND 5</span>
+              <div class="opp-hand-cards" id="opp-hand-cards"></div>
+              <div class="board-top-controls">
+                <button class="btn-outline small hidden" id="btn-switch-perspective">⇄ P1/P2</button>
+                <button class="btn-outline danger small" id="btn-concede" title="Concede / Exit">↩ Exit</button>
+              </div>
+            </div>
+
+            <!-- Main Playmat + Right/Top Turn & Phase Rail -->
+            <div class="playmat-area">
+              <div class="playmat-grid">
+                <!-- OPPONENT HALF -->
+                <div class="player-side opp-side">
+                  <div class="side-wing">
+                    <div class="zone-box clickable" id="opp-trigger-zone">
+                      <span class="zone-jp">トリガーゾーン</span>
+                      <span class="zone-en">TRIGGER</span>
+                      <div class="zone-slot" id="opp-trigger-slot"></div>
+                    </div>
+                    <div class="zone-row-mini">
+                      <div class="zone-box mini" id="opp-deck-zone">
+                        <span class="zone-en">DECK</span>
+                        <span class="zone-count" id="opp-deck-count">45</span>
+                      </div>
+                      <div class="zone-box mini clickable" id="opp-drop-zone">
+                        <span class="zone-en">DROP</span>
+                        <span class="zone-count" id="opp-drop-count">0</span>
+                      </div>
+                    </div>
+                    <div class="zone-box mini clickable" id="opp-bind-zone">
+                      <span class="zone-en">BIND</span>
+                      <span class="zone-count" id="opp-bind-count">0</span>
+                    </div>
+                  </div>
+
+                  <div class="circles-core">
+                    <div class="circle-row">
+                      <div class="circle-slot opp-circle" data-side="opp" data-circle="BR"><span class="c-mark">R</span></div>
+                      <div class="circle-slot opp-circle" data-side="opp" data-circle="BC"><span class="c-mark">R</span></div>
+                      <div class="circle-slot opp-circle" data-side="opp" data-circle="BL"><span class="c-mark">R</span></div>
+                    </div>
+                    <div class="circle-row front-row" id="opp-front-row">
+                      <div class="circle-slot opp-circle" data-side="opp" data-circle="FR"><span class="c-mark">R</span></div>
+                      <div class="circle-slot opp-circle vc-circle" data-side="opp" data-circle="VC"><span class="c-mark">V</span></div>
+                      <div class="circle-slot opp-circle" data-side="opp" data-circle="FL"><span class="c-mark">R</span></div>
+                    </div>
+                  </div>
+
+                  <div class="side-wing">
+                    <div class="zone-box gift-badge-box" id="opp-gift-box">
+                      <span class="zone-en">GIFT</span>
+                      <span class="gift-status" id="opp-gift-status">—</span>
+                    </div>
+                    <div class="zone-box damage-zone" id="opp-damage-zone">
+                      <span class="zone-jp">ダメージ</span>
+                      <span class="zone-en">DMG (<span id="opp-damage-count">0</span>/6)</span>
+                      <div class="damage-cards" id="opp-damage-cards"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- CENTER GUARDIAN STRIP -->
+                <div class="center-divider">
+                  <div class="guardian-zone" id="guardian-zone">
+                    <div class="g-circle-label">G · GUARDIAN</div>
+                    <div class="guardian-cards" id="guardian-cards"></div>
+                  </div>
+                  <div class="battle-hud hidden" id="battle-hud"></div>
+                </div>
+
+                <!-- ACTIVE / SELF HALF -->
+                <div class="player-side self-side">
+                  <div class="side-wing">
+                    <div class="zone-box gift-badge-box" id="self-gift-box">
+                      <span class="zone-en">GIFT</span>
+                      <span class="gift-status" id="self-gift-status">—</span>
+                    </div>
+                    <div class="zone-box damage-zone" id="self-damage-zone">
+                      <span class="zone-jp">ダメージ</span>
+                      <span class="zone-en">DMG (<span id="self-damage-count">0</span>/6)</span>
+                      <div class="damage-cards" id="self-damage-cards"></div>
+                    </div>
+                  </div>
+
+                  <div class="circles-core">
+                    <div class="circle-row front-row" id="self-front-row">
+                      <div class="circle-slot self-circle" data-side="self" data-circle="FL"><span class="c-mark">R</span></div>
+                      <div class="circle-slot self-circle vc-circle" data-side="self" data-circle="VC"><span class="c-mark">V</span></div>
+                      <div class="circle-slot self-circle" data-side="self" data-circle="FR"><span class="c-mark">R</span></div>
+                    </div>
+                    <div class="circle-row">
+                      <div class="circle-slot self-circle" data-side="self" data-circle="BL"><span class="c-mark">R</span></div>
+                      <div class="circle-slot self-circle" data-side="self" data-circle="BC"><span class="c-mark">R</span></div>
+                      <div class="circle-slot self-circle" data-side="self" data-circle="BR"><span class="c-mark">R</span></div>
+                    </div>
+                  </div>
+
+                  <div class="side-wing">
+                    <div class="zone-box" id="self-trigger-zone">
+                      <span class="zone-jp">トリガーゾーン</span>
+                      <span class="zone-en">TRIGGER</span>
+                      <div class="zone-slot" id="self-trigger-slot"></div>
+                    </div>
+                    <div class="zone-row-mini">
+                      <div class="zone-box mini clickable" id="self-deck-zone" title="Tap to search deck">
+                        <span class="zone-en">DECK</span>
+                        <span class="zone-count" id="self-deck-count">45</span>
+                      </div>
+                      <div class="zone-box mini clickable" id="self-drop-zone" title="Tap to view Drop Zone">
+                        <span class="zone-en">DROP</span>
+                        <span class="zone-count" id="self-drop-count">0</span>
+                      </div>
+                    </div>
+                    <div class="zone-box mini clickable" id="self-bind-zone">
+                      <span class="zone-en">BIND</span>
+                      <span class="zone-count" id="self-bind-count">0</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Vertical (Desktop) / Horizontal (Mobile) Turn & Phase Rail -->
+              <aside class="phase-rail">
+                <div class="turn-box">
+                  <div class="turn-num" id="hud-turn">TURN 1</div>
+                  <div class="turn-player" id="hud-turn-player">P1 · MULLIGAN</div>
+                </div>
+                <div class="phase-steps" id="phase-steps">
+                  <div class="phase-step" data-phase="MULLIGAN">Ready</div>
+                  <div class="phase-step" data-phase="RIDE">Ride</div>
+                  <div class="phase-step" data-phase="MAIN">Main</div>
+                  <div class="phase-step" data-phase="BATTLE">Battle</div>
+                  <div class="phase-step" data-phase="END">End</div>
+                </div>
+                <button class="btn-gold full" id="btn-primary-phase">Next Phase</button>
+              </aside>
+            </div>
+
+            <!-- Floating Contextual Prompt Card -->
+            <div class="prompt-toast hidden" id="prompt-toast"></div>
+
+            <!-- Manual Sandbox Helper Bar -->
+            <div class="sandbox-bar" id="sandbox-bar">
+              <span class="sb-label">Tools:</span>
+              <button class="btn-outline tiny" id="btn-inspect-selected">ℹ Inspect</button>
+              <button class="btn-outline tiny" data-sb="DRAW">+1 Draw</button>
+              <button class="btn-outline tiny" data-sb="SOUL_CHARGE">SC 1</button>
+              <button class="btn-outline tiny" data-sb="SOUL_BLAST">SB 1</button>
+              <button class="btn-outline tiny" data-sb="SEARCH_DECK">Search Deck</button>
+              <button class="btn-outline tiny" data-sb="SHUFFLE">Shuffle</button>
+              <button class="btn-outline tiny" data-sb="POWER_PLUS">+5k</button>
+              <button class="btn-outline tiny" data-sb="CRIT_PLUS">+1 Crit</button>
+              <button class="btn-outline tiny" data-sb="TOGGLE_REST">Stand/Rest</button>
+              <button class="btn-outline tiny" data-sb="RETIRE_OPP">Retire Opp</button>
+            </div>
+
+            <!-- Active Player Hand Strip -->
+            <div class="self-hand-bar">
+              <div class="hand-actions" id="hand-context-actions"></div>
+              <div class="self-hand-cards" id="self-hand-cards"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: DECK BUILDER -->
+        <section class="view hidden" id="view-deckbuilder">
+          <div class="db-topbar">
+            <div class="db-title-group">
+              <h2>Deck editing</h2>
+              <span class="badge-format">V-PREMIUM</span>
+            </div>
+            <div class="db-controls">
+              <select id="db-deck-select"></select>
+              <input type="text" id="db-deck-name" placeholder="Deck name" />
+              <button class="btn-cyan-pill small" id="db-save">Save</button>
+              <button class="btn-outline danger small" id="db-delete">Delete</button>
+              <button class="btn-outline small" id="db-new">New</button>
+              <button class="btn-outline small" id="db-check">Check</button>
+              <button class="btn-outline small" id="db-export">Export</button>
+              <label class="btn-outline small file-btn">Import<input type="file" id="db-import" accept=".json" hidden /></label>
+            </div>
+          </div>
+
+          <div class="db-columns">
+            <div class="db-col-left">
+              <div class="db-stat-box">
+                <h3>Deck Breakdown</h3>
+                <div class="stat-line"><span>Total Cards</span><strong id="db-count-total">0 / 50</strong></div>
+                <div class="stat-line"><span>Clan</span><strong id="db-clan-label">—</strong></div>
+                <div class="stat-line"><span>Starter (G0)</span><strong id="db-starter-label">Auto</strong></div>
+                <div class="grade-bars" id="db-grade-bars"></div>
+              </div>
+              <div class="db-stat-box">
+                <h3>Triggers (<span id="db-trigger-total">0</span> / 16)</h3>
+                <div class="trigger-strip" id="db-trigger-strip"></div>
+              </div>
+              <div class="db-validation-box" id="db-validation-box"></div>
+            </div>
+
+            <div class="db-col-center">
+              <div class="db-section-header">
+                <span class="badge-m">M</span> Main Deck <span class="muted">(tap to remove · long-press/right-click to set Starter)</span>
+              </div>
+              <div class="db-deck-grid" id="db-deck-grid"></div>
+            </div>
+
+            <div class="db-col-right">
+              <div class="pool-filters">
+                <input type="text" id="db-search" placeholder="Search name · effect · clan · ID" />
+                <div class="filter-row">
+                  <select id="db-filter-clan"><option value="">All clans</option></select>
+                  <select id="db-filter-grade">
+                    <option value="">All grades</option>
+                    <option value="3">Grade 3</option>
+                    <option value="2">Grade 2</option>
+                    <option value="1">Grade 1</option>
+                    <option value="0">Grade 0</option>
+                  </select>
+                  <select id="db-filter-trigger">
+                    <option value="">All types</option>
+                    <option value="normal">Normal Units</option>
+                    <option value="Critical">Critical Trigger</option>
+                    <option value="Draw">Draw Trigger</option>
+                    <option value="Front">Front Trigger</option>
+                    <option value="Heal">Heal Trigger</option>
+                  </select>
+                </div>
+              </div>
+              <div class="pool-count muted" id="db-pool-count">0 results</div>
+              <div class="db-pool-grid" id="db-pool-grid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: CARDS & MANUAL IMAGE STUDIO -->
+        <section class="view hidden" id="view-cards">
+          <div class="cards-studio">
+            <div class="studio-header">
+              <div>
+                <h2>Cards &amp; Original Image Manager</h2>
+                <p class="muted">Upload your own original Cardfight!! Vanguard card images from your phone gallery or PC (or drop them into <code>public/cards/</code>). Uploaded images are saved on the server so all multiplayer players see them.</p>
+              </div>
+              <div class="studio-actions">
+                <label class="btn-cyan-pill small file-btn">
+                  Bulk Upload Images (Match by ID)
+                  <input type="file" id="bulk-image-input" accept="image/*" multiple hidden />
+                </label>
+                <label class="btn-outline small file-btn">
+                  Upload Card Back / Sleeve
+                  <input type="file" id="card-back-input" accept="image/*" hidden />
+                </label>
+              </div>
+            </div>
+
+            <div class="studio-grid">
+              <form class="card-creator-form" id="card-creator-form">
+                <h3>Add / Edit V-Premium Card</h3>
+                <div class="form-grid">
+                  <label>Card ID (e.g. V-BT02-001)
+                    <input type="text" id="cc-id" required placeholder="V-BT02-001" />
+                  </label>
+                  <label>Card Name
+                    <input type="text" id="cc-name" required placeholder="Phantom Blaster Dragon" />
+                  </label>
+                  <label>Clan
+                    <input type="text" id="cc-clan" required placeholder="Shadow Paladin" list="clan-suggestions" />
+                    <datalist id="clan-suggestions">
+                      <option value="Royal Paladin" />
+                      <option value="Kagero" />
+                      <option value="Nova Grappler" />
+                      <option value="Oracle Think Tank" />
+                      <option value="Shadow Paladin" />
+                      <option value="Gold Paladin" />
+                      <option value="Aqua Force" />
+                      <option value="Narukami" />
+                      <option value="Link Joker" />
+                      <option value="Bermuda Triangle" />
+                      <option value="Dark Irregulars" />
+                      <option value="Pale Moon" />
+                      <option value="Spike Brothers" />
+                      <option value="Gear Chronicle" />
+                    </datalist>
+                  </label>
+                  <label>Race
+                    <input type="text" id="cc-race" placeholder="Abyss Dragon" />
+                  </label>
+                  <label>Grade
+                    <select id="cc-grade">
+                      <option value="3">Grade 3</option>
+                      <option value="2">Grade 2</option>
+                      <option value="1">Grade 1</option>
+                      <option value="0">Grade 0</option>
+                    </select>
+                  </label>
+                  <label>Power
+                    <input type="number" id="cc-power" value="13000" step="1000" />
+                  </label>
+                  <label>Shield
+                    <input type="number" id="cc-shield" value="0" step="5000" />
+                  </label>
+                  <label>Imaginary Gift
+                    <select id="cc-gift">
+                      <option value="">None</option>
+                      <option value="Force">Force</option>
+                      <option value="Accel">Accel</option>
+                      <option value="Protect">Protect</option>
+                    </select>
+                  </label>
+                  <label>Trigger
+                    <select id="cc-trigger">
+                      <option value="">None</option>
+                      <option value="Critical">Critical</option>
+                      <option value="Draw">Draw</option>
+                      <option value="Front">Front</option>
+                      <option value="Heal">Heal</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="checkbox-row">
+                  <label class="checkbox-label"><input type="checkbox" id="cc-sentinel" /> Sentinel (Perfect Guard)</label>
+                  <label class="checkbox-label"><input type="checkbox" id="cc-starter" /> Starting Vanguard (G0)</label>
+                </div>
+                <label>Card Skill Text
+                  <textarea id="cc-skill" rows="3" placeholder="[ACT](VC): ..."></textarea>
+                </label>
+                <div class="btn-row">
+                  <button type="submit" class="btn-cyan-pill small">Save Card</button>
+                  <button type="reset" class="btn-outline small">Clear</button>
+                </div>
+              </form>
+
+              <div class="card-image-list-wrap">
+                <div class="list-filter-bar">
+                  <input type="text" id="studio-search" placeholder="Filter cards by name, clan, or ID..." />
+                  <span class="muted" id="studio-img-progress">0 / 0 images set</span>
+                </div>
+                <div class="studio-cards-grid" id="studio-cards-grid"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Persistent Desktop Sidebar / Slide-Over Mobile Drawer -->
+      <aside class="right-sidebar" id="right-sidebar">
+        <div class="drawer-mobile-header mobile-only">
+          <span>Card Inspector &amp; Log</span>
+          <button class="icon-btn" id="btn-close-drawer">✕</button>
+        </div>
+        <div class="inspector-panel">
+          <div class="inspector-art-wrap" id="inspector-art-wrap">
+            <div class="card-back-preview" id="inspector-card-back">
+              <span>VANGUARD<br />V-PREMIUM</span>
+            </div>
+          </div>
+          <div class="inspector-info" id="inspector-info">
+            <h3 class="inspector-title">Check a card</h3>
+            <p class="muted">Hover (desktop) or long-press / tap ℹ Inspect (mobile) on any card to see its full stats and skill text.</p>
+          </div>
+        </div>
+
+        <div class="fight-log-panel">
+          <div class="fight-log-header">
+            <span>FIGHT LOG</span>
+            <div class="log-btns">
+              <button class="btn-outline tiny" id="btn-log-save" title="Save log as .txt">Save</button>
+              <button class="btn-outline tiny" id="btn-log-clear" title="Clear log">Clear</button>
+            </div>
+          </div>
+          <div class="fight-log-body" id="fight-log-body">
+            <div class="log-entry muted">No fight log entries yet.</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Modal Overlay -->
+  <div class="modal-backdrop hidden" id="modal-backdrop">
+    <div class="modal-dialog" id="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal</h3>
+        <button class="icon-btn" id="modal-close">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/shared/engine.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
